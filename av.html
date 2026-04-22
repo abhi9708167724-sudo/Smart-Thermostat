@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smart Thermostat Ultra</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #141e30, #243b55);
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  transition: 0.5s;
+}
+
+.container {
+  text-align: center;
+}
+
+/* Circle Dial */
+.circle {
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  position: relative;
+  margin: auto;
+}
+
+svg {
+  transform: rotate(-90deg);
+}
+
+circle {
+  fill: none;
+  stroke-width: 10;
+}
+
+.bg {
+  stroke: #333;
+}
+
+.progress {
+  stroke: cyan;
+  stroke-dasharray: 754;
+  stroke-dashoffset: 754;
+  transition: 0.5s;
+}
+
+/* Temp text */
+.temp {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 40px;
+}
+
+/* Controls */
+button, select {
+  margin: 6px;
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+}
+
+button:hover {
+  opacity: 0.8;
+}
+
+/* Toggle theme */
+.light {
+  background: #f4f4f4;
+  color: black;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>🌡 Smart Thermostat Ultra</h2>
+
+  <!-- Dial -->
+  <div class="circle">
+    <svg width="260" height="260">
+      <circle cx="130" cy="130" r="120" class="bg"/>
+      <circle cx="130" cy="130" r="120" class="progress" id="progress"/>
+    </svg>
+    <div class="temp" id="temp">25°C</div>
+  </div>
+
+  <!-- Controls -->
+  <div>
+    <button onclick="changeTemp(1)">+</button>
+    <button onclick="changeTemp(-1)">-</button>
+  </div>
+
+  <!-- AC Brand -->
+  <div>
+    <label>AC Brand:</label>
+    <select id="brand" onchange="changeBrand()">
+      <option>LG</option>
+      <option>Samsung</option>
+      <option>Voltas</option>
+      <option>Daikin</option>
+    </select>
+  </div>
+
+  <!-- Fan Speed -->
+  <div>
+    <label>Fan Speed:</label>
+    <select id="fan">
+      <option>Low</option>
+      <option>Medium</option>
+      <option>High</option>
+    </select>
+  </div>
+
+  <!-- Mode -->
+  <div>
+    <button onclick="setMode('heat')">Heat</button>
+    <button onclick="setMode('cool')">Cool</button>
+    <button onclick="setMode('auto')">Auto</button>
+  </div>
+
+  <!-- Theme -->
+  <div>
+    <button onclick="toggleTheme()">🌙 Toggle Theme</button>
+  </div>
+
+  <div id="status">Stable</div>
+</div>
+
+<script>
+let currentTemp = 25;
+let targetTemp = 25;
+let mode = "auto";
+
+function update() {
+  document.getElementById("temp").innerText = currentTemp + "°C";
+
+  let status = document.getElementById("status");
+
+  if (mode === "heat" || (mode === "auto" && currentTemp < targetTemp)) {
+    status.innerText = "🔥 Heating";
+    currentTemp++;
+  } else if (mode === "cool" || (mode === "auto" && currentTemp > targetTemp)) {
+    status.innerText = "❄ Cooling";
+    currentTemp--;
+  } else {
+    status.innerText = "✅ Stable";
+  }
+
+  // Progress animation
+  let percent = (currentTemp / 50) * 754;
+  document.getElementById("progress").style.strokeDashoffset = 754 - percent;
+}
+
+function changeTemp(val) {
+  targetTemp += val;
+}
+
+function setMode(m) {
+  mode = m;
+}
+
+function changeBrand() {
+  let brand = document.getElementById("brand").value;
+  alert("AC Brand Selected: " + brand);
+}
+
+function toggleTheme() {
+  document.body.classList.toggle("light");
+}
+
+// Auto loop
+setInterval(update, 1000);
+</script>
+
+</body>
+</html>
